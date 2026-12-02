@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Joyeux Anniversaire Mon Amour ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-dark: #060b14;
+      --bg-gradient: #0f172a;
+      --card-bg: rgba(15, 23, 42, 0.88);
+      --accent: #d4af37;
+      --accent-secondary: #38bdf8;
+      --accent-glow: rgba(212, 175, 55, 0.35);
+      --navy-dark: #0f172a;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background:
+        linear-gradient(180deg, rgba(6, 11, 20, 0.74) 0%, rgba(15, 23, 42, 0.88) 65%, rgba(6, 11, 20, 0.95) 100%),
+        url('photo.jpeg') center / cover no-repeat fixed;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #stars-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 24px 18px 80px;
+    }
+
+    /* ================= ÉTAPE 1 : COFFRE-FORT ================= */
+    #vault-screen {
+      min-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    #vault-screen.hidden {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+      display: none;
+    }
+
+    .intro-quote {
+      font-size: 0.98rem;
+      color: #cbd5e1;
+      margin-bottom: 24px;
+      line-height: 1.7;
+      padding: 16px 14px;
+      background: rgba(6, 11, 20, 0.62);
+      border-radius: 14px;
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      backdrop-filter: blur(6px);
+      animation: fadeInDown 1s ease;
+    }
+
+    .intro-quote span {
+      font-family: 'Cinzel', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 10px;
+      text-shadow: 0 0 18px var(--accent-glow);
+    }
+
+    .vault-chassis {
+      position: relative;
+      width: 310px;
+      background: linear-gradient(145deg, #162238, #090e1a);
+      border: 2px solid rgba(212, 175, 55, 0.45);
+      border-radius: 20px;
+      padding: 22px 16px;
+      margin: 8px auto 22px;
+      box-shadow:
+        0 22px 45px rgba(0, 0, 0, 0.8),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 0 30px var(--accent-glow);
+      transition: transform 0.4s ease, box-shadow 0.5s ease, border-color 0.5s ease;
+    }
+
+    .vault-chassis.shake {
+      animation: shakeVault 0.4s ease;
+      border-color: #f87171;
+    }
+
+    .vault-chassis.unlocked {
+      border-color: #4ade80;
+      box-shadow: 0 0 40px rgba(74, 222, 128, 0.45), 0 22px 45px rgba(0, 0, 0, 0.8);
+      transform: scale(1.03);
+    }
+
+    .vault-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Cinzel', serif;
+      font-size: 0.78rem;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+      margin-bottom: 18px;
+      text-transform: uppercase;
+    }
+
+    .status-led {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #f59e0b;
+      box-shadow: 0 0 10px #f59e0b;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .status-led.error {
+      background: #f87171;
+      box-shadow: 0 0 12px #f87171;
+    }
+
+    .vault-chassis.unlocked .status-led {
+      background: #4ade80;
+      box-shadow: 0 0 14px #4ade80;
+    }
+
+    .dials-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .dial-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dial-btn {
+      width: 58px;
+      height: 70px;
+      background: linear-gradient(180deg, #050811 0%, #131d31 50%, #050811 100%);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 12px;
+      color: #f8fafc;
+      font-family: 'Cinzel', serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.8), 0 4px 10px rgba(0, 0, 0, 0.5);
+      transition: transform 0.15s ease, border-color 0.25s ease, color 0.25s ease;
+      user-select: none;
+    }
+
+    .dial-btn:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--accent-secondary);
+      outline-offset: 2px;
+    }
+
+    .dial-btn:active {
+      transform: scale(0.95);
+    }
+
+    .dial-btn.locked-digit {
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 14px var(--accent-glow), inset 0 0 8px rgba(212, 175, 55, 0.2);
+    }
+
+    .dial-label {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      letter-spacing: 0.6px;
+    }
+
+    .vault-hint {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      min-height: 24px;
+      margin-bottom: 6px;
+    }
+
+    .vault-hint.error {
+      color: #fca5a5;
+    }
+
+    .progressive-hint {
+      font-size: 0.8rem;
+      color: #fde68a;
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px dashed rgba(212, 175, 55, 0.35);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .progressive-hint.visible {
+      display: block;
+    }
+
+    .vault-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .vault-secondary-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #d4af37, #b48a1e);
+      color: #060b14;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 0 22px var(--accent-glow);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 32px rgba(212, 175, 55, 0.65);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-ghost {
+      background: rgba(6, 11, 20, 0.55);
+      color: var(--text-muted);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-ghost:hover {
+      color: var(--accent);
+      border-color: rgba(212, 175, 55, 0.45);
+    }
+
+    /* ================= CONTENU PRINCIPAL ================= */
+    #main-content {
+      display: none;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+
+    #main-content.visible {
+      display: block;
+      opacity: 1;
+    }
+
+    section {
+      margin-bottom: 48px;
+    }
+
+    .script-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--accent);
+      text-align: center;
+      line-height: 1.3;
+      margin-bottom: 10px;
+      text-shadow: 0 0 18px var(--accent-glow);
+    }
+
+    .section-subtitle {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+    }
+
+    .cards-progress {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    /* ================= ÉTAPE 2 : LES 4 CARTES ================= */
+    .cards-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .love-card {
+      background: transparent;
+      width: 100%;
+      height: 135px;
+      perspective: 1000px;
+      cursor: pointer;
+      border: none;
+      padding: 0;
+      user-select: none;
+    }
+
+    .love-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .love-card.flipped .love-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-front, .card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+    }
+
+    .card-front {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.94));
+    }
+
+    .card-front span {
+      font-family: 'Cinzel', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .card-front p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .card-back {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.95));
+      transform: rotateY(180deg);
+      border-color: var(--accent);
+    }
+
+    .card-back p {
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: #f8fafc;
+    }
+
+    /* ================= ÉTAPE 3 : LETTRE ================= */
+    .letter-box {
+      background: var(--card-bg);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 18px;
+      padding: 32px 24px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .letter-box .script-title {
+      text-align: left;
+      font-size: 1.8rem;
+      margin-bottom: 18px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+      padding-bottom: 12px;
+    }
+
+    .letter-text p {
+      font-size: 0.95rem;
+      line-height: 1.78;
+      color: #e2e8f0;
+      margin-bottom: 16px;
+      user-select: text;
+    }
+
+    .letter-signature {
+      margin-top: 24px;
+      font-family: 'Cinzel', serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-align: right;
+    }
+
+    .letter-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 26px;
+    }
+
+    /* ================= ÉTAPE 4 : GÂTEAU & VŒU ================= */
+    .cake-section {
+      background: var(--card-bg);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 18px;
+      padding: 32px 20px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .wish-box {
+      max-width: 380px;
+      margin: 14px auto 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wish-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: rgba(6, 11, 20, 0.78);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .wish-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    #wish-send-feedback {
+      font-size: 0.84rem;
+      min-height: 20px;
+      color: #fde68a;
+    }
+
+    #wish-send-feedback.success {
+      color: #4ade80;
+    }
+
+    #wish-send-feedback.error {
+      color: #fca5a5;
+    }
+
+    .cake-stage {
+      position: relative;
+      height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      margin: 12px 0;
+    }
+
+    .candles-row {
+      display: flex;
+      gap: 24px;
+      margin-bottom: -4px;
+      z-index: 3;
+    }
+
+    .candle {
+      position: relative;
+      width: 14px;
+      height: 44px;
+      padding: 0;
+      border: none;
+      background: repeating-linear-gradient(
+        45deg,
+        #f8fafc,
+        #f8fafc 5px,
+        #d4af37 5px,
+        #d4af37 10px
+      );
+      border-radius: 3px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .flame {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 20px;
+      background: radial-gradient(ellipse at bottom, #fff 10%, #fbbf24 55%, #f97316 90%);
+      border-radius: 50% 50% 20% 20%;
+      box-shadow: 0 0 16px #fbbf24, 0 0 28px #f97316;
+      animation: flicker 0.4s infinite alternate;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .candle.blown .flame {
+      opacity: 0;
+      transform: translateX(-50%) scale(0);
+    }
+
+    .smoke {
+      position: absolute;
+      top: -28px;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.6);
+      border-radius: 50%;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .candle.blown .smoke {
+      animation: riseSmoke 1.4s ease-out forwards;
+    }
+
+    .cake-top {
+      width: 170px;
+      height: 46px;
+      background: linear-gradient(to right, #334155, #1e293b);
+      border-radius: 8px 8px 3px 3px;
+      position: relative;
+      z-index: 2;
+      box-shadow: inset 0 -6px 0 rgba(0,0,0,0.25);
+    }
+
+    .icing {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 14px;
+      background: linear-gradient(90deg, #d4af37, #f3e5ab, #d4af37);
+      border-radius: 8px 8px 4px 4px;
+    }
+
+    .cake-bottom {
+      width: 230px;
+      height: 60px;
+      background: linear-gradient(to right, #1e293b, #0f172a);
+      border-top: 3px solid #d4af37;
+      border-radius: 8px 8px 4px 4px;
+      position: relative;
+      box-shadow: inset 0 -8px 0 rgba(0,0,0,0.35);
+    }
+
+    .cake-plate {
+      width: 270px;
+      height: 12px;
+      background: #94a3b8;
+      border-radius: 50%;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+    }
+
+    #wish-status {
+      margin-top: 14px;
+      font-size: 0.95rem;
+      color: var(--accent);
+      min-height: 36px;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+
+    .cake-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #d4af37, #b48a1e);
+      color: #060b14;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.35);
+      transition: transform 0.2s ease;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-gold:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ================= ÉTAPE 5 : RÉPONSE PAR E-MAIL ================= */
+    .reply-section {
+      background: var(--card-bg);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 18px;
+      padding: 32px 22px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .reply-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .reply-textarea {
+      width: 100%;
+      min-height: 130px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: rgba(6, 11, 20, 0.78);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.94rem;
+      line-height: 1.6;
+      resize: vertical;
+    }
+
+    .reply-textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .reply-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    #reply-status {
+      font-size: 0.88rem;
+      min-height: 22px;
+      color: #fde68a;
+      margin-top: 4px;
+    }
+
+    #reply-status.success {
+      color: #4ade80;
+    }
+
+    #reply-status.error {
+      color: #fca5a5;
+    }
+
+    /* ================= COPYRIGHT ================= */
+    .site-footer {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 18px 16px 32px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    .site-footer span {
+      color: var(--accent);
+      font-family: 'Cinzel', serif;
+      font-weight: 600;
+    }
+
+    .floating-item {
+      position: fixed;
+      top: -30px;
+      z-index: 999;
+      pointer-events: none;
+      animation: fall linear forwards;
+    }
+
+    @keyframes shakeVault {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-6px); }
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(360deg);
+      }
+    }
+
+    @keyframes flicker {
+      0% { transform: translateX(-50%) scale(1) rotate(-2deg); }
+      100% { transform: translateX(-50%) scale(1.12) rotate(2deg); }
+    }
+
+    @keyframes riseSmoke {
+      0% { opacity: 0.8; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-30%, -35px) scale(2.5); }
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="stars-canvas" aria-hidden="true"></canvas>
+
+  <div class="container">
+
+    <!-- ÉTAPE 1 : COFFRE-FORT -->
+    <div id="vault-screen">
+      <div class="intro-quote">
+        <span>Joyeux Anniversaire, Josyves</span>
+        Aujourd'hui est un jour spécial parce que le monde a eu la chance de te voir naître. J'ai verrouillé cette surprise dans un coffre rien que pour toi. Entre le code secret à 4 chiffres pour découvrir ce que tu es à mes yeux...
+      </div>
+
+      <div class="vault-chassis" id="vault-chassis">
+        <div class="vault-header">
+          <span>Coffre d'honneur</span>
+          <span class="status-led" id="vault-led"></span>
+        </div>
+
+        <div class="dials-row" role="group" aria-label="Roues du code secret à 4 chiffres">
+          <div class="dial-unit">
+            <button type="button" class="dial-btn" id="dial-0" aria-label="Roue 1, chiffre 0" onclick="stepDial(0, 1)">0</button>
+            <span class="dial-label">ROUE 1</span>
+          </div>
+          <div class="dial-unit">
+            <button type="button" class="dial-btn" id="dial-1" aria-label="Roue 2, chiffre 0" onclick="stepDial(1, 1)">0</button>
+            <span class="dial-label">ROUE 2</span>
+          </div>
+          <div class="dial-unit">
+            <button type="button" class="dial-btn" id="dial-2" aria-label="Roue 3, chiffre 0" onclick="stepDial(2, 1)">0</button>
+            <span class="dial-label">ROUE 3</span>
+          </div>
+          <div class="dial-unit">
+            <button type="button" class="dial-btn" id="dial-3" aria-label="Roue 4, chiffre 0" onclick="stepDial(3, 1)">0</button>
+            <span class="dial-label">ROUE 4</span>
+          </div>
+        </div>
+
+        <p class="vault-hint" id="vault-hint">Clique sur chaque roue (ou utilise ↑ / ↓) puis valide le code</p>
+        <p class="progressive-hint" id="progressive-hint" aria-live="polite"></p>
+      </div>
+
+      <div class="vault-actions">
+        <button type="button" class="btn-primary" onclick="verifyVaultCode()">
+          Valider le code 🔓
+        </button>
+        <div class="vault-secondary-row">
+          <button type="button" class="btn-ghost" id="hint-btn" onclick="revealNextHint()">
+            💡 Besoin d'un indice ?
+          </button>
+          <button type="button" class="btn-ghost" onclick="resetDials()">
+            Réinitialiser les roues
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTENU DÉVOILÉ -->
+    <div id="main-content">
+
+      <!-- ÉTAPE 2 : LES 4 CARTES -->
+      <section>
+        <h2 class="script-title">Pourquoi Je T'aime</h2>
+        <p class="section-subtitle">4 raisons qui font de toi un homme exceptionnel (appuie sur chaque carte)</p>
+        <p class="cards-progress" id="cards-progress">Cartes découvertes : 0 / 4</p>
+
+        <div class="cards-grid">
+          <button type="button" class="love-card" aria-pressed="false" onclick="toggleCard(this)">
+            <div class="love-card-inner">
+              <div class="card-front">
+                <span>01</span>
+                <p>Appuie pour découvrir la 1ère raison</p>
+              </div>
+              <div class="card-back">
+                <p>Ton cœur en or et ta façon unique de me protéger, de me soutenir et de me faire sentir en sécurité à chaque instant.</p>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="love-card" aria-pressed="false" onclick="toggleCard(this)">
+            <div class="love-card-inner">
+              <div class="card-front">
+                <span>02</span>
+                <p>Appuie pour découvrir la 2ème raison</p>
+              </div>
+              <div class="card-back">
+                <p>Ton sourire et ton regard qui illuminent mes journées les plus sombres et dissipent toutes mes inquiétudes.</p>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="love-card" aria-pressed="false" onclick="toggleCard(this)">
+            <div class="love-card-inner">
+              <div class="card-front">
+                <span>03</span>
+                <p>Appuie pour découvrir la 3ème raison</p>
+              </div>
+              <div class="card-back">
+                <p>Ton ambition, ton courage et l'homme exceptionnel que tu deviens un peu plus chaque jour. Je suis tellement fière de toi.</p>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="love-card" aria-pressed="false" onclick="toggleCard(this)">
+            <div class="love-card-inner">
+              <div class="card-front">
+                <span>04</span>
+                <p>Appuie pour découvrir la 4ème raison</p>
+              </div>
+              <div class="card-back">
+                <p>La complicité incroyable que nous partageons : nos rires, nos discussions et chaque moment simple qui devient magique avec toi.</p>
+              </div>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- ÉTAPE 3 : LETTRE -->
+      <section class="letter-box">
+        <h2 class="script-title">Pour toi, Josyves</h2>
+
+        <div class="letter-text" id="letter-content">
+          <p>En ce jour si précieux, je veux prendre le temps de te souhaiter un très joyeux anniversaire. Aujourd'hui, le monde célèbre ta naissance, mais pour moi, chaque jour passé à tes côtés est déjà une véritable fête.</p>
+          <p>Depuis que tu es entré dans ma vie, tu as apporté une lumière, une force et une douceur que je n'aurais jamais imaginées. Tu es bien plus que l'homme que j'aime : tu es mon meilleur ami, mon confident, mon repère et ma plus belle inspiration.</p>
+          <p>Pour cette nouvelle année de ta vie, je prie et je souhaite que Dieu t'accorde une santé de fer, une réussite éclatante dans tous tes projets, la paix du cœur et l'accomplissement de tes rêves les plus grands. Tu mérites tout le bonheur du monde.</p>
+          <p>Merci d'être toi, merci pour ton amour et pour tout ce que nous construisons ensemble. Profite pleinement de ta journée, roi de mon cœur. Je t'aime infiniment.</p>
+        </div>
+
+        <div class="letter-signature">À toi pour toujours 🤍</div>
+
+        <div class="letter-actions">
+          <button type="button" class="btn-primary" onclick="triggerLoveRain(['🤍', '✨', '👑', '🥂'])">
+            Envoyer une pluie d'étoiles ✨
+          </button>
+          <button type="button" class="btn-ghost" id="copy-letter-btn" onclick="copyLetterText()">
+            📋 Copier le message
+          </button>
+        </div>
+      </section>
+
+      <!-- ÉTAPE 4 : GÂTEAU & VŒU -->
+      <section class="cake-section">
+        <h2 class="script-title">Fais un Vœu...</h2>
+        <p class="section-subtitle">Clique sur les bougies ou sur le bouton pour souffler 🎂</p>
+
+        <div class="wish-box">
+          <input
+            type="text"
+            id="cake-wish-input"
+            class="wish-input"
+            maxlength="200"
+            placeholder="Écris ton vœu d'anniversaire ici..."
+            aria-label="Écris ton vœu d'anniversaire"
+          />
+          <button type="button" class="btn-ghost" id="send-wish-btn" onclick="sendBirthdayWish()">
+            🌟 Envoyer mon vœu
+          </button>
+          <p id="wish-send-feedback" aria-live="polite"></p>
+        </div>
+
+        <div class="cake-stage">
+          <div class="candles-row" id="candles-container">
+            <button type="button" class="candle" aria-label="Bougie 1 (allumée)" onclick="blowSingleCandle(this)">
+              <div class="flame"></div>
+              <div class="smoke"></div>
+            </button>
+            <button type="button" class="candle" aria-label="Bougie 2 (allumée)" onclick="blowSingleCandle(this)">
+              <div class="flame"></div>
+              <div class="smoke"></div>
+            </button>
+            <button type="button" class="candle" aria-label="Bougie 3 (allumée)" onclick="blowSingleCandle(this)">
+              <div class="flame"></div>
+              <div class="smoke"></div>
+            </button>
+          </div>
+
+          <div class="cake-top">
+            <div class="icing"></div>
+          </div>
+          <div class="cake-bottom"></div>
+          <div class="cake-plate"></div>
+        </div>
+
+        <div id="wish-status" aria-live="polite">Les bougies brûlent encore... ✨</div>
+
+        <div class="cake-actions">
+          <button type="button" class="btn-gold" onclick="blowAllCandles()">
+            🌬️ Souffler les bougies
+          </button>
+          <button type="button" class="btn-ghost" onclick="relightCandles()">
+            🕯️ Rallumer les bougies
+          </button>
+        </div>
+      </section>
+
+      <!-- ÉTAPE 5 : RÉPONSE PAR E-MAIL -->
+      <section class="reply-section">
+        <h2 class="script-title">Un Mot Pour Moi ?</h2>
+        <p class="section-subtitle">Écris-moi ce que tu ressens, ton message arrivera directement dans ma boîte mail 💌</p>
+
+        <form class="reply-form" id="love-reply-form" onsubmit="sendLoveReply(event)">
+          <textarea
+            id="reply-message"
+            name="message"
+            class="reply-textarea"
+            required
+            placeholder="Écris ton petit mot ici..."
+            aria-label="Ton message pour moi"
+          ></textarea>
+
+          <div class="reply-actions">
+            <button type="submit" class="btn-primary" id="send-reply-btn">
+              Envoyer mon message 💌
+            </button>
+          </div>
+
+          <p id="reply-status" aria-live="polite"></p>
+        </form>
+      </section>
+
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    &copy; <span>Princesse Mangongolo</span> — Tous droits réservés
+  </footer>
+
+  <script>
+    const canvas = document.getElementById('stars-canvas');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+
+    function createStars(count = 95) {
+      stars = [];
+      for (let i = 0; i < count; i++) {
+        stars.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          radius: Math.random() * 1.6 + 0.3,
+          alpha: Math.random(),
+          speed: Math.random() * 0.015 + 0.005,
+          color: Math.random() > 0.35 ? '#d4af37' : '#bae6fd'
+        });
+      }
+    }
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      createStars();
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function animateStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      stars.forEach(star => {
+        star.alpha += star.speed;
+        if (star.alpha > 1 || star.alpha < 0.1) star.speed *= -1;
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+        ctx.fillStyle = star.color;
+        ctx.globalAlpha = Math.max(0.1, Math.min(1, star.alpha));
+        ctx.fill();
+      });
+      requestAnimationFrame(animateStars);
+    }
+    animateStars();
+
+    const SECRET_CODE = [0, 3, 1, 2];
+    const PROGRESSIVE_HINTS = [
+      'Indice 1/3 : Pense à une date ou un repère qui compte entre nous.',
+      'Indice 2/3 : Le code commence par 03 et se termine par deux chiffres consécutifs.',
+      'Indice 3/3 : La combinaison exacte est 0312.'
+    ];
+
+    let currentCode = [0, 0, 0, 0];
+    let vaultOpened = false;
+    let hintStep = 0;
+
+    function updateDialUI(index) {
+      const btn = document.getElementById(`dial-${index}`);
+      btn.innerText = currentCode[index];
+      btn.setAttribute('aria-label', `Roue ${index + 1}, chiffre ${currentCode[index]}`);
+      btn.classList.remove('locked-digit');
+    }
+
+    function stepDial(index, delta) {
+      if (vaultOpened) return;
+      currentCode[index] = (currentCode[index] + delta + 10) % 10;
+      updateDialUI(index);
+
+      const hint = document.getElementById('vault-hint');
+      const led = document.getElementById('vault-led');
+      hint.classList.remove('error');
+      led.classList.remove('error');
+      hint.innerText = `Code saisi : ${currentCode.join('')} — Clique sur "Valider le code"`;
+    }
+
+    [0, 1, 2, 3].forEach(index => {
+      const btn = document.getElementById(`dial-${index}`);
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          stepDial(index, 1);
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          stepDial(index, -1);
+        }
+      });
+    });
+
+    function revealNextHint() {
+      const hintBox = document.getElementById('progressive-hint');
+      const hintBtn = document.getElementById('hint-btn');
+      hintBox.classList.add('visible');
+      hintBox.innerText = PROGRESSIVE_HINTS[Math.min(hintStep, PROGRESSIVE_HINTS.length - 1)];
+      hintStep++;
+      if (hintStep >= PROGRESSIVE_HINTS.length) {
+        hintBtn.innerText = '💡 Indice complet affiché';
+      }
+    }
+
+    function resetDials() {
+      if (vaultOpened) return;
+      currentCode = [0, 0, 0, 0];
+      [0, 1, 2, 3].forEach(updateDialUI);
+      const hint = document.getElementById('vault-hint');
+      const led = document.getElementById('vault-led');
+      hint.classList.remove('error');
+      led.classList.remove('error');
+      hint.innerText = 'Roues réinitialisées. Entre le code secret.';
+    }
+
+    function verifyVaultCode() {
+      if (vaultOpened) return;
+
+      const isValid = SECRET_CODE.every((digit, i) => currentCode[i] === digit);
+      const hint = document.getElementById('vault-hint');
+      const chassis = document.getElementById('vault-chassis');
+      const led = document.getElementById('vault-led');
+
+      if (!isValid) {
+        led.classList.add('error');
+        hint.classList.add('error');
+        hint.innerText = `Code incorrect (${currentCode.join('')}). Réessaie !`;
+        chassis.classList.remove('shake');
+        void chassis.offsetWidth;
+        chassis.classList.add('shake');
+        return;
+      }
+
+      vaultOpened = true;
+      [0, 1, 2, 3].forEach(i => {
+        document.getElementById(`dial-${i}`).classList.add('locked-digit');
+      });
+      hint.classList.remove('error');
+      led.classList.remove('error');
+      hint.innerText = 'Code validé. Ouverture du coffre...';
+      chassis.classList.add('unlocked');
+
+      setTimeout(() => {
+        const vaultScreen = document.getElementById('vault-screen');
+        const mainContent = document.getElementById('main-content');
+
+        vaultScreen.classList.add('hidden');
+        mainContent.style.display = 'block';
+        setTimeout(() => {
+          mainContent.classList.add('visible');
+          triggerLoveRain(['✨', '👑', '🥂']);
+        }, 50);
+      }, 850);
+    }
+
+    const discoveredCards = new Set();
+
+    function toggleCard(cardEl) {
+      const isFlipped = cardEl.classList.toggle('flipped');
+      cardEl.setAttribute('aria-pressed', String(isFlipped));
+      discoveredCards.add(cardEl);
+      document.getElementById('cards-progress').innerText =
+        `Cartes découvertes : ${discoveredCards.size} / 4`;
+    }
+
+    function copyLetterText() {
+      const paragraphs = Array.from(document.querySelectorAll('#letter-content p'))
+        .map(p => p.innerText.trim());
+      const fullText = `${paragraphs.join('\n\n')}\n\nÀ toi pour toujours 🤍`;
+      const btn = document.getElementById('copy-letter-btn');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullText).then(() => {
+          btn.innerText = '✅ Message copié !';
+          setTimeout(() => { btn.innerText = '📋 Copier le message'; }, 2200);
+        });
+      }
+    }
+
+    function triggerLoveRain(emojis) {
+      for (let i = 0; i < 32; i++) {
+        setTimeout(() => {
+          const el = document.createElement('div');
+          el.classList.add('floating-item');
+          el.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+          el.style.left = Math.random() * 95 + 'vw';
+          el.style.fontSize = (Math.random() * 16 + 16) + 'px';
+          el.style.animationDuration = (Math.random() * 2 + 2.5) + 's';
+          document.body.appendChild(el);
+
+          setTimeout(() => el.remove(), 4600);
+        }, i * 70);
+      }
+    }
+
+    /* 6. SOUFFLER LES BOUGIES & ENVOI DU VŒU */
+    const FORMSPREE_URL = 'https://formspree.io/f/xgakgpaj';
+    let celebrated = false;
+    let wishSent = false;
+
+    async function postToFormspree(payload) {
+      const response = await fetch(FORMSPREE_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!response.ok) {
+        throw new Error('Erreur serveur');
+      }
+    }
+
+    async function sendBirthdayWish() {
+      const input = document.getElementById('cake-wish-input');
+      const feedback = document.getElementById('wish-send-feedback');
+      const btn = document.getElementById('send-wish-btn');
+      const wish = input.value.trim();
+
+      feedback.className = '';
+      if (!wish) {
+        feedback.className = 'error';
+        feedback.innerText = 'Écris d’abord ton vœu avant de l’envoyer ✨';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = 'Envoi du vœu... 🌟';
+      feedback.innerText = '';
+
+      try {
+        await postToFormspree({
+          expediteur: 'Josyves',
+          sujet: 'Vœu d’anniversaire 🎂',
+          voeu: wish
+        });
+        wishSent = true;
+        feedback.className = 'success';
+        feedback.innerText = 'Ton vœu a bien été envoyé ! ✨';
+        triggerLoveRain(['🌟', '✨', '🎂']);
+      } catch (err) {
+        feedback.className = 'error';
+        feedback.innerText = "Impossible d'envoyer le vœu pour l'instant.";
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '🌟 Envoyer mon vœu';
+      }
+    }
+
+    function syncCandleLabel(candleEl, index) {
+      const isBlown = candleEl.classList.contains('blown');
+      candleEl.setAttribute('aria-label', `Bougie ${index + 1} (${isBlown ? 'éteinte' : 'allumée'})`);
+    }
+
+    function checkAllCandlesBlown() {
+      const candles = Array.from(document.querySelectorAll('.candle'));
+      const allBlown = candles.every(c => c.classList.contains('blown'));
+      const statusEl = document.getElementById('wish-status');
+      const wishText = document.getElementById('cake-wish-input').value.trim();
+      const feedback = document.getElementById('wish-send-feedback');
+
+      if (allBlown) {
+        statusEl.innerText = 'Tous tes vœux sont envoyés vers les étoiles ✨ Joyeux anniversaire !';
+        if (!celebrated) {
+          celebrated = true;
+          triggerLoveRain(['🎉', '✨', '👑', '🤍']);
+        }
+        if (wishText && !wishSent) {
+          wishSent = true;
+          postToFormspree({
+            expediteur: 'Josyves',
+            sujet: 'Vœu soufflé sur le gâteau 🎂',
+            voeu: wishText
+          }).then(() => {
+            feedback.className = 'success';
+            feedback.innerText = 'Ton vœu a bien été envoyé ! ✨';
+          }).catch(() => {});
+        }
+      } else {
+        const remaining = candles.filter(c => !c.classList.contains('blown')).length;
+        statusEl.innerText = `Encore ${remaining} bougie${remaining > 1 ? 's' : ''} allumée${remaining > 1 ? 's' : ''}...`;
+      }
+    }
+
+    function blowSingleCandle(candleEl) {
+      if (!candleEl.classList.contains('blown')) {
+        candleEl.classList.add('blown');
+        const idx = Array.from(document.querySelectorAll('.candle')).indexOf(candleEl);
+        syncCandleLabel(candleEl, idx);
+        checkAllCandlesBlown();
+      }
+    }
+
+    function blowAllCandles() {
+      document.querySelectorAll('.candle').forEach((candle, idx) => {
+        candle.classList.add('blown');
+        syncCandleLabel(candle, idx);
+      });
+      checkAllCandlesBlown();
+    }
+
+    function relightCandles() {
+      celebrated = false;
+      wishSent = false;
+      document.querySelectorAll('.candle').forEach((candle, idx) => {
+        candle.classList.remove('blown');
+        syncCandleLabel(candle, idx);
+      });
+      document.getElementById('wish-status').innerText = 'Les bougies brûlent encore... ✨';
+    }
+
+    /* 7. ENVOI DU MESSAGE VERS TON MAIL */
+    async function sendLoveReply(event) {
+      event.preventDefault();
+      const textarea = document.getElementById('reply-message');
+      const statusEl = document.getElementById('reply-status');
+      const btn = document.getElementById('send-reply-btn');
+      const message = textarea.value.trim();
+
+      if (!message) return;
+
+      btn.disabled = true;
+      btn.innerText = 'Envoi en cours... ✨';
+      statusEl.className = '';
+      statusEl.innerText = '';
+
+      try {
+        await postToFormspree({
+          expediteur: 'Josyves',
+          sujet: 'Réponse surprise anniversaire',
+          message: message
+        });
+
+        statusEl.className = 'success';
+        statusEl.innerText = 'Ton message a bien été envoyé ! Merci mon cœur 🤍';
+        textarea.value = '';
+        triggerLoveRain(['💌', '🤍', '✨']);
+      } catch (err) {
+        statusEl.className = 'error';
+        statusEl.innerText = "L'envoi direct a échoué, réessaie dans un instant.";
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Envoyer mon message 💌';
+      }
+    }
+  </script>
+</body>
+</html>
