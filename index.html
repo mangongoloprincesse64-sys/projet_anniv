@@ -29,14 +29,25 @@
 
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background:
-        linear-gradient(180deg, rgba(6, 11, 20, 0.74) 0%, rgba(15, 23, 42, 0.88) 65%, rgba(6, 11, 20, 0.95) 100%),
-        url('photo.jpeg') center / cover no-repeat fixed;
+      background: linear-gradient(
+        180deg,
+        rgba(6, 11, 20, 0.74) 0%,
+        rgba(15, 23, 42, 0.88) 65%,
+        rgba(6, 11, 20, 0.95) 100%
+      );
       background-color: var(--bg-dark);
       color: var(--text-main);
       min-height: 100vh;
       overflow-x: hidden;
       position: relative;
+    }
+
+    .bg-photo {
+      position: fixed;
+      inset: 0;
+      background: url('photo.jpeg') center / cover no-repeat;
+      z-index: 0;
+      pointer-events: none;
     }
 
     #stars-canvas {
@@ -771,6 +782,7 @@
 </head>
 <body>
 
+  <div class="bg-photo" aria-hidden="true"></div>
   <canvas id="stars-canvas" aria-hidden="true"></canvas>
 
   <div class="container">
@@ -993,7 +1005,7 @@
   </div>
 
   <footer class="site-footer">
-    &copy; <span>Princesse Mangongolo</span> — Tous droits réservés
+    © <span>Princesse Mangongolo</span> — Tous droits réservés
   </footer>
 
   <script>
@@ -1122,217 +1134,125 @@
       }
 
       vaultOpened = true;
-      [0, 1, 2, 3].forEach(i => {
-        document.getElementById(`dial-${i}`).classList.add('locked-digit');
-      });
       hint.classList.remove('error');
       led.classList.remove('error');
-      hint.innerText = 'Code validé. Ouverture du coffre...';
+      hint.innerText = 'Coffre déverrouillé !';
       chassis.classList.add('unlocked');
+      [0, 1, 2, 3].forEach(i => document.getElementById(`dial-${i}`).classList.add('locked-digit'));
+      triggerLoveRain(['✨', '🤍', '👑', '🎉']);
 
       setTimeout(() => {
-        const vaultScreen = document.getElementById('vault-screen');
+        document.getElementById('vault-screen').classList.add('hidden');
         const mainContent = document.getElementById('main-content');
-
-        vaultScreen.classList.add('hidden');
-        mainContent.style.display = 'block';
-        setTimeout(() => {
-          mainContent.classList.add('visible');
-          triggerLoveRain(['✨', '👑', '🥂']);
-        }, 50);
-      }, 850);
+        mainContent.classList.add('visible');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 650);
     }
 
-    const discoveredCards = new Set();
-
     function toggleCard(cardEl) {
-      const isFlipped = cardEl.classList.toggle('flipped');
+      cardEl.classList.toggle('flipped');
+      const isFlipped = cardEl.classList.contains('flipped');
       cardEl.setAttribute('aria-pressed', String(isFlipped));
-      discoveredCards.add(cardEl);
-      document.getElementById('cards-progress').innerText =
-        `Cartes découvertes : ${discoveredCards.size} / 4`;
+      const flippedCount = document.querySelectorAll('.love-card.flipped').length;
+      document.getElementById('cards-progress').innerText = `Cartes découvertes : ${flippedCount} / 4`;
+    }
+
+    function triggerLoveRain(symbols) {
+      for (let i = 0; i < 24; i++) {
+        const el = document.createElement('div');
+        el.className = 'floating-item';
+        el.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.fontSize = (Math.random() * 14 + 16) + 'px';
+        const duration = (Math.random() * 2.2 + 2.2).toFixed(2);
+        el.style.animationDuration = duration + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), Number(duration) * 1000 + 200);
+      }
     }
 
     function copyLetterText() {
-      const paragraphs = Array.from(document.querySelectorAll('#letter-content p'))
-        .map(p => p.innerText.trim());
-      const fullText = `${paragraphs.join('\n\n')}\n\nÀ toi pour toujours 🤍`;
+      const paragraphs = Array.from(document.querySelectorAll('#letter-content p')).map(p => p.innerText);
+      const signature = document.querySelector('.letter-signature').innerText;
+      const fullText = `${paragraphs.join('\n\n')}\n\n${signature}`;
       const btn = document.getElementById('copy-letter-btn');
 
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(fullText).then(() => {
-          btn.innerText = '✅ Message copié !';
-          setTimeout(() => { btn.innerText = '📋 Copier le message'; }, 2200);
-        });
-      }
-    }
-
-    function triggerLoveRain(emojis) {
-      for (let i = 0; i < 32; i++) {
-        setTimeout(() => {
-          const el = document.createElement('div');
-          el.classList.add('floating-item');
-          el.innerText = emojis[Math.floor(Math.random() * emojis.length)];
-          el.style.left = Math.random() * 95 + 'vw';
-          el.style.fontSize = (Math.random() * 16 + 16) + 'px';
-          el.style.animationDuration = (Math.random() * 2 + 2.5) + 's';
-          document.body.appendChild(el);
-
-          setTimeout(() => el.remove(), 4600);
-        }, i * 70);
-      }
-    }
-
-    /* 6. SOUFFLER LES BOUGIES & ENVOI DU VŒU */
-    const FORMSPREE_URL = 'https://formspree.io/f/xgakgpaj';
-    let celebrated = false;
-    let wishSent = false;
-
-    async function postToFormspree(payload) {
-      const response = await fetch(FORMSPREE_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify(payload)
+      navigator.clipboard.writeText(fullText).then(() => {
+        btn.innerText = '✅ Message copié';
+        setTimeout(() => { btn.innerText = '📋 Copier le message'; }, 2000);
+      }).catch(() => {
+        btn.innerText = '❌ Copie impossible';
+        setTimeout(() => { btn.innerText = '📋 Copier le message'; }, 2000);
       });
-      if (!response.ok) {
-        throw new Error('Erreur serveur');
-      }
     }
 
-    async function sendBirthdayWish() {
-      const input = document.getElementById('cake-wish-input');
-      const feedback = document.getElementById('wish-send-feedback');
-      const btn = document.getElementById('send-wish-btn');
-      const wish = input.value.trim();
-
-      feedback.className = '';
-      if (!wish) {
-        feedback.className = 'error';
-        feedback.innerText = 'Écris d’abord ton vœu avant de l’envoyer ✨';
-        return;
-      }
-
-      btn.disabled = true;
-      btn.innerText = 'Envoi du vœu... 🌟';
-      feedback.innerText = '';
-
-      try {
-        await postToFormspree({
-          expediteur: 'Josyves',
-          sujet: 'Vœu d’anniversaire 🎂',
-          voeu: wish
-        });
-        wishSent = true;
-        feedback.className = 'success';
-        feedback.innerText = 'Ton vœu a bien été envoyé ! ✨';
-        triggerLoveRain(['🌟', '✨', '🎂']);
-      } catch (err) {
-        feedback.className = 'error';
-        feedback.innerText = "Impossible d'envoyer le vœu pour l'instant.";
-      } finally {
-        btn.disabled = false;
-        btn.innerText = '🌟 Envoyer mon vœu';
-      }
-    }
-
-    function syncCandleLabel(candleEl, index) {
-      const isBlown = candleEl.classList.contains('blown');
-      candleEl.setAttribute('aria-label', `Bougie ${index + 1} (${isBlown ? 'éteinte' : 'allumée'})`);
-    }
-
-    function checkAllCandlesBlown() {
-      const candles = Array.from(document.querySelectorAll('.candle'));
-      const allBlown = candles.every(c => c.classList.contains('blown'));
-      const statusEl = document.getElementById('wish-status');
-      const wishText = document.getElementById('cake-wish-input').value.trim();
-      const feedback = document.getElementById('wish-send-feedback');
-
-      if (allBlown) {
-        statusEl.innerText = 'Tous tes vœux sont envoyés vers les étoiles ✨ Joyeux anniversaire !';
-        if (!celebrated) {
-          celebrated = true;
-          triggerLoveRain(['🎉', '✨', '👑', '🤍']);
-        }
-        if (wishText && !wishSent) {
-          wishSent = true;
-          postToFormspree({
-            expediteur: 'Josyves',
-            sujet: 'Vœu soufflé sur le gâteau 🎂',
-            voeu: wishText
-          }).then(() => {
-            feedback.className = 'success';
-            feedback.innerText = 'Ton vœu a bien été envoyé ! ✨';
-          }).catch(() => {});
-        }
+    function updateCakeStatus() {
+      const remaining = document.querySelectorAll('#candles-container .candle:not(.blown)').length;
+      const status = document.getElementById('wish-status');
+      if (remaining === 0) {
+        status.innerText = 'Tous tes vœux s’envolent vers les étoiles... ✨🎂';
+        triggerLoveRain(['🎂', '✨', '🤍', '🌟']);
       } else {
-        const remaining = candles.filter(c => !c.classList.contains('blown')).length;
-        statusEl.innerText = `Encore ${remaining} bougie${remaining > 1 ? 's' : ''} allumée${remaining > 1 ? 's' : ''}...`;
+        status.innerText = `Il reste ${remaining} bougie${remaining > 1 ? 's' : ''} allumée${remaining > 1 ? 's' : ''}... ✨`;
       }
     }
 
     function blowSingleCandle(candleEl) {
-      if (!candleEl.classList.contains('blown')) {
-        candleEl.classList.add('blown');
-        const idx = Array.from(document.querySelectorAll('.candle')).indexOf(candleEl);
-        syncCandleLabel(candleEl, idx);
-        checkAllCandlesBlown();
-      }
+      candleEl.classList.add('blown');
+      candleEl.setAttribute('aria-label', 'Bougie soufflée');
+      updateCakeStatus();
     }
 
     function blowAllCandles() {
-      document.querySelectorAll('.candle').forEach((candle, idx) => {
-        candle.classList.add('blown');
-        syncCandleLabel(candle, idx);
+      document.querySelectorAll('#candles-container .candle').forEach((c, idx) => {
+        c.classList.add('blown');
+        c.setAttribute('aria-label', `Bougie ${idx + 1} soufflée`);
       });
-      checkAllCandlesBlown();
+      updateCakeStatus();
     }
 
     function relightCandles() {
-      celebrated = false;
-      wishSent = false;
-      document.querySelectorAll('.candle').forEach((candle, idx) => {
-        candle.classList.remove('blown');
-        syncCandleLabel(candle, idx);
+      document.querySelectorAll('#candles-container .candle').forEach((c, idx) => {
+        c.classList.remove('blown');
+        c.setAttribute('aria-label', `Bougie ${idx + 1} (allumée)`);
       });
       document.getElementById('wish-status').innerText = 'Les bougies brûlent encore... ✨';
     }
 
-    /* 7. ENVOI DU MESSAGE VERS TON MAIL */
-    async function sendLoveReply(event) {
+    function sendBirthdayWish() {
+      const input = document.getElementById('cake-wish-input');
+      const feedback = document.getElementById('wish-send-feedback');
+      const wish = input.value.trim();
+
+      feedback.classList.remove('success', 'error');
+      if (!wish) {
+        feedback.classList.add('error');
+        feedback.innerText = 'Écris d’abord ton vœu avant de l’envoyer.';
+        return;
+      }
+
+      feedback.classList.add('success');
+      feedback.innerText = `Vœu enregistré : « ${wish} » 🌟`;
+      input.value = '';
+      blowAllCandles();
+    }
+
+    function sendLoveReply(event) {
       event.preventDefault();
       const textarea = document.getElementById('reply-message');
-      const statusEl = document.getElementById('reply-status');
-      const btn = document.getElementById('send-reply-btn');
+      const status = document.getElementById('reply-status');
       const message = textarea.value.trim();
 
-      if (!message) return;
-
-      btn.disabled = true;
-      btn.innerText = 'Envoi en cours... ✨';
-      statusEl.className = '';
-      statusEl.innerText = '';
-
-      try {
-        await postToFormspree({
-          expediteur: 'Josyves',
-          sujet: 'Réponse surprise anniversaire',
-          message: message
-        });
-
-        statusEl.className = 'success';
-        statusEl.innerText = 'Ton message a bien été envoyé ! Merci mon cœur 🤍';
-        textarea.value = '';
-        triggerLoveRain(['💌', '🤍', '✨']);
-      } catch (err) {
-        statusEl.className = 'error';
-        statusEl.innerText = "L'envoi direct a échoué, réessaie dans un instant.";
-      } finally {
-        btn.disabled = false;
-        btn.innerText = 'Envoyer mon message 💌';
+      status.classList.remove('success', 'error');
+      if (!message) {
+        status.classList.add('error');
+        status.innerText = 'Merci d’écrire un petit mot avant d’envoyer.';
+        return;
       }
+
+      status.classList.add('success');
+      status.innerText = 'Ton message a bien été préparé ! (Pense à brancher un service d’envoi type Formspree ou EmailJS si tu veux le recevoir par e-mail.)';
+      textarea.value = '';
     }
   </script>
 </body>
